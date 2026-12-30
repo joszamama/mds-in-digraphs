@@ -1,58 +1,38 @@
-<!-- PROJECT LOGO -->
-<br />
-<div align="center">
-  <a href="https://github.com/joszamama/xatkit-spl-parser"></a>
-  <h3 align="center">Minimum Dominating Set Problem in Directed Graphs</h3>
-  <p align="center">
-    Algorithm for finding the minimum dominating set in directed graphs 
-    <br />
-    <br />
-    <a href="https://github.com/joszamama/mds-in-digraphs/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/joszamama/mds-in-digraphs/issues">Request Feature</a>
-  </p>
-</div>
+# Dominating sets in directed graphs
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+How many vertices do you need to reach every other vertex in one step? On a directed graph, the answer depends on which way you follow the edges.
 
-A dominating set in a weighted graph is a set of vertices such that every vertex outside the set is adjacent to a vertex in the set, and the sum of edge weights incident to the set for every vertex is at least K. The domination number is the minimum cardinality of a dominating set in the graph. The problem of finding the minimum dominating set is a combinatorial optimization problem that has been proved to be N P-hard. Given the difficulty of this problem, an algorithm is proposed for its solution and it is compared to the solution given by an exact algorithm and by the state-of-art algorithms. Computational results show that the proposal is able to find optimal or near-optimal solutions within a short computational time.
+In the [four-vertex example](src/main/resources/graphs/test/a.txt), vertex 0 has an edge to each of the other three vertices. In **source** mode, selecting vertex 0 covers the entire graph. In **sink** mode, each of the three leaves needs to be selected because it has no outgoing edge to another vertex.
 
-<p align="right">(<a href="#readme.md-top">back to top</a>)</p>
+## Try both directions
 
-### Built With
+Use a JDK with JShell and Maven. The project targets Java 17. Run the following from the directory where you want to clone the repository.
 
-* [Java](https://www.java.com/es/)
-* [Maven](https://maven.apache.org/)
+```sh
+git clone https://github.com/joszamama/mds-in-digraphs.git
+cd mds-in-digraphs
+mvn -q compile
+jshell --class-path target/classes <<'JAVA'
+import com.upo.Graph;
+import com.upo.utils.enums.Compute;
+import java.util.Set;
+var source = new Graph("test/a.txt", Compute.SOURCE);
+var sink = new Graph("test/a.txt", Compute.SINK);
+System.out.println(source.isDominatingSet(Set.of(0)));
+System.out.println(sink.isDominatingSet(Set.of(0)));
+System.out.println(sink.isDominatingSet(Set.of(1, 2, 3)));
+/exit
+JAVA
+```
 
-<p align="right">(<a href="#readme.md-top">back to top</a>)</p>
+The checks print `true`, `false` and `true`. Try another matrix from [the test directory](src/main/resources/graphs/test) to see how changing the edges affects the result.
 
+## How the search works
 
+- [Graph](src/main/java/com/upo/Graph.java) stores incoming and outgoing edges and checks whether a candidate covers all vertices.
+- [GRASP](src/main/java/com/upo/phases/Grasp.java) builds candidate sets and removes redundant vertices.
+- [Fixed-set search](src/main/java/com/upo/phases/FSS.java) retains selected vertices from previous solutions and rebuilds the rest of the set.
 
-<!-- GETTING STARTED -->
-## Getting Started
+The [Gurobi notebooks](gurobi) model the two directions separately. The repository also contains [results for both modes](src/main/resources/results). Some Java entry points refer to random graph files outside this checkout. The example above uses only the included matrix.
 
-### Prerequisites
-
-To run and test this project locally, you must have Maven, Java 17 and Git installed.
-
-### Installation
-
-1. Clone the repo:
-   ```sh
-   git clone https://github.com/joszamama/mds-in-digraphs.git
-   ```
-2. Install the Maven dependencies:
-   ```sh
-   cd dominating-set
-   mvn clean compile
-   ```
-
-<p align="right">(<a href="#readme.md-top">back to top</a>)</p>
-
-<!-- LICENSE -->
-## License
-
-Distributed under the EPL-2.0 license. See `LICENSE.md` for more information.
-
-<p align="right">(<a href="#readme.md-top">back to top</a>)</p>
+[License](LICENSE) · [Issues](https://github.com/joszamama/mds-in-digraphs/issues)
